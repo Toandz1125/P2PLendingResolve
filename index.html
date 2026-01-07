@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>P2P Lending Console</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles/main.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar">
+        <div class="brand">
+          <span class="spark"></span>
+          <div>
+            <p class="eyebrow">P2P</p>
+            <h1>Lending</h1>
+          </div>
+        </div>
+        <nav class="nav">
+          <button class="nav-btn active" data-target="wallets">Ví &amp; tài khoản</button>
+          <button class="nav-btn" data-target="loan-create">Tạo yêu cầu vay</button>
+          <button class="nav-btn" data-target="loan-fund">Cho vay</button>
+          <button class="nav-btn" data-target="loan-repay">Hoàn trả</button>
+          <button class="nav-btn" data-target="loan-details">Tra cứu khoản vay</button>
+          <button class="nav-btn" data-target="loan-info">Thông tin khoản vay</button>
+        </nav>
+        <div class="status-card">
+          <h2>Trạng thái node</h2>
+          <p class="status" id="nodeStatus">Chưa kiểm tra</p>
+          <button class="ghost" id="pingNode">Ping API</button>
+        </div>
+      </aside>
+
+      <main class="workspace">
+        <header class="workspace-head">
+          <div>
+            <p class="eyebrow">Bảng điều khiển</p>
+            <h2>Điều phối ví &amp; khoản vay</h2>
+          </div>
+          <div class="ambient-dot"></div>
+        </header>
+
+        <section class="panel active" id="wallets">
+          <div class="panel-card">
+            <h3>Tạo ví mới</h3>
+            <form id="walletForm" class="form-grid">
+              <label>
+                Ghi chú nội bộ
+                <input type="text" name="label" placeholder="Tên ví" />
+              </label>
+              <button type="submit">Tạo ví</button>
+            </form>
+            <pre class="response" id="walletResult">Chưa có yêu cầu.</pre>
+          </div>
+
+          <div class="panel-card">
+            <h3>Thêm ví bằng private key</h3>
+            <form id="importWalletForm" class="form-grid">
+              <label>
+                Private key
+                <textarea
+                  name="private_key"
+                  rows="4"
+                  placeholder="0x..."
+                  required
+                ></textarea>
+              </label>
+              <button type="submit">Thêm vào danh sách</button>
+            </form>
+            <pre class="response" id="importWalletResult">Chưa có thao tác.</pre>
+          </div>
+
+          <div class="panel-card">
+            <h3>Danh sách ví đã thêm</h3>
+            <div id="walletList" class="grid-list">
+              <p class="empty-copy">Chưa có ví nào.</p>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel" id="loan-create">
+          <div class="panel-card">
+            <h3>Tạo yêu cầu vay</h3>
+            <form id="loanRequestForm" class="form-grid">
+              <label>
+                Ví gửi yêu cầu
+                <select name="caller" data-wallet-select data-placeholder="Chọn ví để gửi" required>
+                  <option value="">Chưa có ví nào</option>
+                </select>
+              </label>
+              <label>
+                Số tiền cần vay (wei)
+                <input type="text" name="amount" inputmode="numeric" placeholder="1000000000000000000" required />
+              </label>
+              <label>
+                Lãi suất (%/năm)
+                <input type="number" name="interest_rate" min="0" step="0.01" required />
+              </label>
+              <label>
+                Thời hạn (tháng)
+                <input type="number" name="term_months" min="1" step="1" required />
+              </label>
+              <button type="submit">Gửi yêu cầu</button>
+            </form>
+            <pre class="response" id="loanRequestResult">Chưa có yêu cầu.</pre>
+          </div>
+        </section>
+
+        <section class="panel" id="loan-fund">
+          <div class="panel-card">
+            <h3>Cho vay</h3>
+            <form id="fundLoanForm" class="form-grid">
+              <label>
+                Ví cho vay
+                <select name="caller" data-wallet-select data-placeholder="Chọn ví cho vay" required>
+                  <option value="">Chưa có ví nào</option>
+                </select>
+              </label>
+              <label>
+                ID khoản vay
+                <input type="number" name="loan_id" min="0" step="1" required />
+              </label>
+              <label>
+                Giá trị tài trợ (wei)
+                <input type="text" name="value" inputmode="numeric" placeholder="1000000000000000000" required />
+              </label>
+              <button type="submit">Gửi tài trợ</button>
+            </form>
+            <pre class="response" id="fundResult">Chưa có yêu cầu.</pre>
+          </div>
+        </section>
+
+        <section class="panel" id="loan-repay">
+          <div class="panel-card">
+            <h3>Hoàn trả khoản vay</h3>
+            <form id="repayLoanForm" class="form-grid">
+              <label>
+                Ví hoàn trả
+                <select name="caller" data-wallet-select data-placeholder="Chọn ví người vay" required>
+                  <option value="">Chưa có ví nào</option>
+                </select>
+              </label>
+              <label>
+                ID khoản vay
+                <input type="number" name="loan_id" min="0" step="1" required />
+              </label>
+              <label>
+                Gốc + lãi (wei)
+                <input type="text" name="value" inputmode="numeric" placeholder="1100000000000000000" required />
+              </label>
+              <button type="submit">Hoàn trả</button>
+            </form>
+            <pre class="response" id="repayResult">Chưa có yêu cầu.</pre>
+          </div>
+        </section>
+
+        <section class="panel" id="loan-details">
+          <div class="panel-card">
+            <h3>Tra cứu khoản vay</h3>
+            <form id="loanDetailForm" class="form-inline">
+              <label>
+                ID khoản vay
+                <input type="text" name="loan_id" required />
+              </label>
+              <label>
+                Ví truy vấn (tùy chọn)
+                <select name="caller" data-wallet-select data-placeholder="Không chọn (public)" data-allow-empty="true">
+                  <option value="">Không chọn (public)</option>
+                </select>
+              </label>
+              <button type="submit">Xem chi tiết</button>
+            </form>
+            <pre class="response" id="loanDetailResult">Chưa có yêu cầu.</pre>
+          </div>
+        </section>
+
+        <section class="panel" id="loan-info">
+          <div class="panel-card">
+            <div class="panel-head">
+              <h3>Thông tin khoản vay</h3>
+              <button type="button" id="refreshLoanInfo" class="refresh-btn">Tải lại</button>
+            </div>
+            <div class="loan-filters">
+              <label>
+                Trạng thái
+                <select id="loanStatusFilter">
+                  <option value="">Tất cả</option>
+                  <option value="0">Khởi tạo</option>
+                  <option value="1">Đã tài trợ</option>
+                  <option value="2">Hoàn tất</option>
+                  <option value="3">Quá hạn</option>
+                </select>
+              </label>
+            </div>
+            <div class="table-wrapper">
+              <table class="loan-table">
+                <thead>
+                  <tr>
+                    <th>ID</th>
+                    <th>Người vay</th>
+                    <th>Người cho vay</th>
+                    <th>Số tiền (wei)</th>
+                    <th>Lãi suất (%/năm)</th>
+                    <th>Thời hạn (s)</th>
+                    <th>Trạng thái</th>
+                  </tr>
+                </thead>
+                <tbody id="loanInfoTableBody"></tbody>
+              </table>
+              <p class="empty-copy" id="loanInfoEmpty">Chưa có dữ liệu khoản vay.</p>
+            </div>
+            <pre class="response" id="loanInfoError" hidden></pre>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/ethers@5.7.2/dist/ethers.umd.min.js" defer></script>
+    <script src="scripts/app.js" type="module"></script>
+  </body>
+</html>
